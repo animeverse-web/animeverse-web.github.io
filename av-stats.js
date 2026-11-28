@@ -235,10 +235,10 @@
             if (s) {
                 s.last = Date.now();
                 saveSession(s);
-                dayInc(s.day, 'session_seconds', 30);   // time on site (visible time only)
+                dayInc(s.day, 'session_seconds', 60);   // time on site (visible time only)
             }
             pushLive();
-        }, 30000);
+        }, 60000);
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden) pushLive();
         });
@@ -300,15 +300,14 @@
         if (type !== 'pageview') markEngaged();
         var payload = Object.assign({ type: type, ts: Date.now(), client: getClientId() }, data || {});
         d.ref(ROOT + '/recent_events').push(payload);
-        // keep the live feed light — trim occasionally from the client
-        if (Math.random() < 0.05) {
-            d.ref(ROOT + '/recent_events').orderByChild('ts').limitToLast(300).once('value').then(function (snap) {
-                var keep = {};
-                snap.forEach(function (c) { keep[c.key] = true; });
-                d.ref(ROOT + '/recent_events').once('value').then(function (all) {
-                    all.forEach(function (c) {
-                        if (!keep[c.key]) d.ref(ROOT + '/recent_events/' + c.key).remove();
-                    });
+        // Feed halka rakho: kabhi-kabhi sirf sabse purane 25 events (key order = time order,
+        // server-side limit, poora node download nahi hota) dekho aur 24 ghante se purane hata do.
+        if (Math.random() < 0.1) {
+            var cutoff = Date.now() - 24 * 3600 * 1000;
+            d.ref(ROOT + '/recent_events').orderByKey().limitToFirst(25).once('value').then(function (snap) {
+                snap.forEach(function (c) {
+                    var v = c.val();
+                    if (v && v.ts && v.ts < cutoff) d.ref(ROOT + '/recent_events/' + c.key).remove();
                 });
             }).catch(function () {});
         }

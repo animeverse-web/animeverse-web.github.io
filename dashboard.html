@@ -1135,12 +1135,13 @@ document.getElementById('refreshBtn').addEventListener('click', refreshAll);
     await loadTrafficCharts();
     listenLive();
     setInterval(async ()=>{
+        if (document.hidden) return;   // tab chhupa ho toh 11 MB download nahi
         await fetchAllData();
         loadTrafficCharts();
         refreshNewViews();
         if (initedViews.has('content')) loadContentCharts(currentContentData());
         if (initedViews.has('health')) renderHealth(latestData);
-    }, 45000);
+    }, 600000);   // 10 minute (pehle 45 second tha). Turant refresh ke liye Refresh button
 })();
 </script>
 </body>
