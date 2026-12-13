@@ -1,10 +1,12 @@
 /*!
  * AVAnalytics — AnimeVerse lightweight analytics tracker
- * Writes structured events to the same Firebase Realtime Database
- * the site already uses, under the top-level "analytics" node.
- * Requires firebase-app-compat.js + firebase-database-compat.js to be
- * loaded first, and firebase.initializeApp(...) to have run before any
- * tracking method is called (the site's inline script does this).
+ * Writes structured events to the Firebase Realtime Database under the
+ * top-level "analytics" node — over plain HTTPS (REST) via av-rest.js.
+ * No Firebase SDK and no websocket, so visitors do NOT use up the
+ * "simultaneous connections" limit. Requires av-rest.js to be loaded first.
+ *
+ * Writes are queued and sent in small batches; counters use server-side
+ * increments, so many visitors can count at the same moment without losing votes.
  */
 (function (window) {
     'use strict';
@@ -35,41 +37,33 @@
             .replace(/[.#$/\[\]]/g, '_') || 'unknown';
     }
 
-    function db() {
-        try {
-            if (window.firebase && firebase.apps && firebase.apps.length) {
-                return firebase.database();
-            }
-        } catch (e) {}
-        return null;
-    }
+    // Set to false to stop the live-visitor heartbeat (Google Analytics realtime shows it too).
+    // The dashboard's "live" table then stays empty.
+    var LIVE_PRESENCE = true;
 
+    function db() { return window.AVRest || null; }
+
+    // One atomic counter: node += amount
     function inc(path, amount) {
         var d = db();
         if (!d) return;
-        var ref = d.ref(path);
-        try {
-            ref.transaction(function (cur) { return (cur || 0) + (amount || 1); });
-        } catch (e) {
-            ref.once('value').then(function (snap) {
-                ref.set((snap.val() || 0) + (amount || 1));
-            }).catch(function () {});
-        }
+        d.write(path, d.inc(amount || 1));
+    }
+
+    // A node with server-side counters, a lastAt stamp and some plain fields:
+    //   writeNode(d, path, { count: 1 }, { title: 'x' })
+    function writeNode(d, path, counters, fields) {
+        Object.keys(counters).forEach(function (k) { d.write(path + '/' + k, d.inc(counters[k])); });
+        d.write(path + '/lastAt', Date.now());
+        if (fields) Object.keys(fields).forEach(function (k) {
+            if (fields[k] !== undefined) d.write(path + '/' + k, fields[k]);
+        });
     }
 
     function bump(path, extra) {
         var d = db();
         if (!d) return;
-        var ref = d.ref(path);
-        ref.transaction(function (cur) {
-            cur = cur || { count: 0 };
-            cur.count = (cur.count || 0) + 1;
-            cur.lastAt = Date.now();
-            if (extra) {
-                Object.keys(extra).forEach(function (k) { cur[k] = extra[k]; });
-            }
-            return cur;
-        });
+        writeNode(d, path, { count: 1 }, extra);
     }
 
     function dailyInc(metric, amount) {
@@ -79,18 +73,7 @@
     // Per-day item breakdown (which anime/search/quality — not just a daily total),
     // so the dashboard's Content tab can be filtered to a specific day or range.
     function dailyBump(subpath, extra) {
-        var d = db();
-        if (!d) return;
-        var ref = d.ref(ROOT + '/daily/' + todayKey() + '/' + subpath);
-        ref.transaction(function (cur) {
-            cur = cur || { count: 0 };
-            cur.count = (cur.count || 0) + 1;
-            cur.lastAt = Date.now();
-            if (extra) {
-                Object.keys(extra).forEach(function (k) { cur[k] = extra[k]; });
-            }
-            return cur;
-        });
+        bump(ROOT + '/daily/' + todayKey() + '/' + subpath, extra);
     }
 
 
@@ -209,16 +192,14 @@
         } catch (e) {}
     }
 
-    // Live presence — one small node per open tab, removed automatically on disconnect.
+    // Live presence — one small node per open tab, refreshed every 60 s (REST, no socket).
+    // Without a server-side disconnect hook the node is removed on pagehide (best effort);
+    // the dashboard only shows entries whose ts is < 75 s old, so leftovers are harmless.
     function pushLive() {
         var d = db();
-        if (!d) return;
-        var ref = d.ref(ROOT + '/live/' + getClientId());
-        if (!liveReady) {
-            liveReady = true;
-            try { ref.onDisconnect().remove(); } catch (e) {}
-        }
-        ref.set({
+        if (!d || !LIVE_PRESENCE) return;
+        liveReady = true;
+        d.write(ROOT + '/live/' + getClientId(), {
             ts: Date.now(), page: curPage, device: detectDevice(),
             title: liveCtx.title || null, season: liveCtx.season == null ? null : liveCtx.season,
             episode: liveCtx.episode == null ? null : liveCtx.episode
@@ -244,7 +225,12 @@
         });
         window.addEventListener('pagehide', function () {
             var d = db();
-            if (d) { try { d.ref(ROOT + '/live/' + getClientId()).remove(); } catch (e) {} }
+            if (d && LIVE_PRESENCE) {
+                try {
+                    d.write(ROOT + '/live/' + getClientId(), null);   // replaces any queued heartbeat
+                    d.flush({ keepalive: true });
+                } catch (e) {}
+            }
         });
         // 10s on the page = engaged (not a bounce)
         engageTimer = setTimeout(function () { if (!document.hidden) markEngaged(); }, 10000);
@@ -267,19 +253,11 @@
         var day = todayKey();
         var epKey = 's' + safeKey(season) + 'e' + safeKey(episode);
         var base = ROOT + '/daily/' + day + '/';
-        var bumpNode = function (path, extra) {
-            d.ref(base + path).transaction(function (cur) {
-                cur = cur || { count: 0 };
-                cur.count = (cur.count || 0) + 1;
-                cur.lastAt = Date.now();
-                Object.keys(extra).forEach(function (k) { cur[k] = extra[k]; });
-                return cur;
-            });
-        };
+        var bumpNode = function (path, extra) { writeNode(d, base + path, { count: 1 }, extra); };
         bumpNode(kind + '_lang/' + lk, { label: label });
         bumpNode(kind + '_eps/' + slug + '/' + epKey + '/' + lk,
                  { label: label, title: title || slug, season: season, episode: episode });
-        d.ref(base + kind + '_clients/' + lk + '/' + getClientId()).set(true);
+        d.write(base + kind + '_clients/' + lk + '/' + getClientId(), true);
         logEvent(kind === 'audio' ? 'audio_select' : 'subtitle_select', {
             slug: slug, title: title || slug, season: season, episode: episode,
             lang: label, source: source || 'user'
@@ -299,18 +277,24 @@
         if (!d) return;
         if (type !== 'pageview') markEngaged();
         var payload = Object.assign({ type: type, ts: Date.now(), client: getClientId() }, data || {});
-        d.ref(ROOT + '/recent_events').push(payload);
-        // Feed halka rakho: kabhi-kabhi sirf sabse purane 25 events (key order = time order,
-        // server-side limit, poora node download nahi hota) dekho aur 24 ghante se purane hata do.
-        if (Math.random() < 0.1) {
-            var cutoff = Date.now() - 24 * 3600 * 1000;
-            d.ref(ROOT + '/recent_events').orderByKey().limitToFirst(25).once('value').then(function (snap) {
-                snap.forEach(function (c) {
-                    var v = c.val();
-                    if (v && v.ts && v.ts < cutoff) d.ref(ROOT + '/recent_events/' + c.key).remove();
-                });
-            }).catch(function () {});
-        }
+        d.post(ROOT + '/recent_events', payload);     // server picks the key (and its timestamp)
+        // Keep the feed light: now and then look at the 25 oldest events and drop those older than 24 h.
+        if (Math.random() < 0.1) trimEvents(d);
+    }
+
+    // Age is read from the push-id itself (server clock). The "ts" field is written by the visitor's
+    // device, and a wrong device clock used to park far-future events at the front and block cleanup.
+    function trimEvents(d) {
+        var cutoff = Date.now() - 24 * 3600 * 1000;
+        d.get(ROOT + '/recent_events', { orderBy: '"$key"', limitToFirst: 25 }).then(function (data) {
+            if (!data) return;
+            var dead = {}, any = false;
+            Object.keys(data).forEach(function (k) {
+                var t = d.keyTime(k) || (data[k] && data[k].ts) || 0;
+                if (t && t < cutoff) { dead[k] = null; any = true; }
+            });
+            if (any) d.request('PATCH', ROOT + '/recent_events', dead).catch(function () {});
+        }).catch(function () {});
     }
 
     var AVAnalytics = {
@@ -321,7 +305,7 @@
             inc(ROOT + '/pageviews/' + page + '_total');
             inc(ROOT + '/pageviews_daily/' + day + '/' + page);
             var d = db();
-            if (d) d.ref(ROOT + '/visitors/' + day + '/' + getClientId()).set(Date.now());
+            if (d) d.write(ROOT + '/visitors/' + day + '/' + getClientId(), Date.now());
             dailyInc('pageviews_' + page);
             var hh = String(new Date().getHours()).padStart(2, '0');
             dailyInc2('hourly/' + hh);
@@ -416,37 +400,14 @@
             var epKey = 's' + safeKey(season) + 'e' + safeKey(episode);
             var d = db();
             if (d) {
-                var totalRef = d.ref(ROOT + '/watch_duration/' + slug + '/total');
-                totalRef.transaction(function (cur) {
-                    cur = cur || { title: title || slug, totalSeconds: 0, sessions: 0 };
-                    cur.title = title || slug;
-                    cur.totalSeconds = (cur.totalSeconds || 0) + seconds;
-                    cur.sessions = (cur.sessions || 0) + 1;
-                    cur.lastAt = Date.now();
-                    return cur;
-                });
-                var epRef = d.ref(ROOT + '/watch_duration/' + slug + '/episodes/' + epKey);
-                epRef.transaction(function (cur) {
-                    cur = cur || { title: title || slug, season: season, episode: episode, totalSeconds: 0, sessions: 0 };
-                    cur.title = title || slug;
-                    cur.season = season;
-                    cur.episode = episode;
-                    cur.totalSeconds = (cur.totalSeconds || 0) + seconds;
-                    cur.sessions = (cur.sessions || 0) + 1;
-                    cur.lastAt = Date.now();
-                    return cur;
-                });
-                // same episode's seconds, scoped to today's date bucket for the Content-tab date filter
-                var dailyEpRef = d.ref(ROOT + '/daily/' + todayKey() + '/watch_duration/' + slug + '/' + epKey);
-                dailyEpRef.transaction(function (cur) {
-                    cur = cur || { title: title || slug, season: season, episode: episode, totalSeconds: 0 };
-                    cur.title = title || slug;
-                    cur.season = season;
-                    cur.episode = episode;
-                    cur.totalSeconds = (cur.totalSeconds || 0) + seconds;
-                    cur.lastAt = Date.now();
-                    return cur;
-                });
+                var t = title || slug;
+                // per-anime rollup, per-episode, and today's bucket (all atomic increments)
+                writeNode(d, ROOT + '/watch_duration/' + slug + '/total',
+                    { totalSeconds: seconds, sessions: 1 }, { title: t });
+                writeNode(d, ROOT + '/watch_duration/' + slug + '/episodes/' + epKey,
+                    { totalSeconds: seconds, sessions: 1 }, { title: t, season: season, episode: episode });
+                writeNode(d, ROOT + '/daily/' + todayKey() + '/watch_duration/' + slug + '/' + epKey,
+                    { totalSeconds: seconds }, { title: t, season: season, episode: episode });
             }
             dailyInc('watch_seconds', seconds);
             trackLangSeconds(audioLabel, subLabel, seconds);
@@ -472,13 +433,8 @@
             dailyInc('downloads');
             var d2 = db();
             if (d2) {
-                var dref = d2.ref(ROOT + '/daily/' + todayKey() + '/downloads/' + slug + '/' + key);
-                dref.transaction(function (cur) {
-                    cur = cur || { title: title || slug, season: season, episode: episode, quality: quality || '', count: 0 };
-                    cur.count = (cur.count || 0) + 1;
-                    cur.lastAt = Date.now();
-                    return cur;
-                });
+                writeNode(d2, ROOT + '/daily/' + todayKey() + '/downloads/' + slug + '/' + key,
+                    { count: 1 }, { title: title || slug, season: season, episode: episode, quality: quality || '' });
             }
             logEvent('download', { slug: slug, title: title || slug, season: season, episode: episode, quality: quality });
         }
