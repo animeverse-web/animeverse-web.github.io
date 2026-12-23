@@ -1,33 +1,16 @@
-/* AnimeVerse: Firebase reads ko Cloudflare Pages (static JSON) se serve karne wala shim.
- * CF_NODES mein jo node true hai, uski reads Cloudflare se hongi (fail/missing ho toh Firebase fallback).
- * Jab tak bot/admin Cloudflare par data redeploy nahi karta, un nodes ko false rakho jo roz badalte hain
- * (all_anime, anime_links, audio_tracks, server2_links, subtitles, zip_links, hindi_dub_upcoming).
- */
+/* AnimeVerse: content reads D1 Worker se, meta_cache static Cloudflare se.
+ * Worker fail ho to Firebase fallback. */
 (function () {
-    var BASE = 'https://animeverse-704.pages.dev/data';
-    var CF_NODES = {
-        meta_cache: true,          // poster/meta cache, roz nahi badalta
-        all_anime: false,
-        hindi_dub_upcoming: false,
-        anime_links: false,        // per-id file: /data/anime_links/{slug}.json
-        audio_tracks: false,
-        server2_links: false,
-        subtitles: false,
-        zip_links: false
-    };
-    var PERID = { anime_links: 1, audio_tracks: 1, server2_links: 1 };
-    var cache = {};
+    var API = 'https://yellow-surf-6a1c.ayushkum099766.workers.dev';
+    var META = 'https://animeverse-704.pages.dev/data/meta_cache.json';
+    var D1 = { all_anime: 1, anime_links: 1, audio_tracks: 1, server2_links: 1, server3: 1,
+               subtitles: 1, zip_links: 1, hindi_dub_upcoming: 1 };
 
-    function safe(n) { return String(n).replace(/[^A-Za-z0-9_\-]/g, '_'); }
     function getJSON(url) {
-        if (!cache[url]) {
-            cache[url] = fetch(url).then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.json();
-            });
-            cache[url].catch(function () { delete cache[url]; });
-        }
-        return cache[url];
+        return fetch(url).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        });
     }
     function mkSnap(path, v) {
         return {
@@ -41,20 +24,15 @@
             }
         };
     }
-    function cfRead(path) {
+    function read(path) {
         var parts = String(path).split('/').filter(Boolean);
-        var node = parts[0], rest = parts.slice(1);
-        if (PERID[node] && rest.length) {
-            return getJSON(BASE + '/' + node + '/' + safe(rest[0]) + '.json').then(function (d) {
-                rest.slice(1).forEach(function (k) { d = d == null ? null : d[k]; });
+        if (parts[0] === 'meta_cache') {
+            return getJSON(META).then(function (d) {
+                parts.slice(1).forEach(function (k) { d = d == null ? null : d[k]; });
                 return d;
             });
         }
-        return getJSON(BASE + '/' + node + '.json').then(function (d) {
-            rest.forEach(function (k) { d = d == null ? null : d[k]; });
-            if (d == null && rest.length) throw new Error('not in CF');
-            return d;
-        });
+        return getJSON(API + '/' + parts.map(encodeURIComponent).join('/') + '.json');
     }
     function wrapRef(real, path) {
         return new Proxy(real, {
@@ -62,8 +40,8 @@
                 if (k === 'once' || k === 'on') {
                     return function (ev, cb, errCb) {
                         if (ev !== 'value') return t[k].apply(t, arguments);
-                        var p = cfRead(path).then(function (d) { return mkSnap(path, d); })
-                            .catch(function () { return t.once('value'); });   // Firebase fallback
+                        var p = read(path).then(function (d) { return mkSnap(path, d); })
+                            .catch(function () { return t.once('value'); });
                         if (typeof cb === 'function') {
                             p.then(cb, function (e) { if (typeof errCb === 'function') errCb(e); });
                             return cb;
@@ -83,7 +61,8 @@
                     return function (p) {
                         var r = t.ref.apply(t, arguments);
                         if (!p) return r;
-                        return CF_NODES[String(p).split('/')[0]] ? wrapRef(r, p) : r;
+                        var node = String(p).split('/')[0];
+                        return (D1[node] || node === 'meta_cache') ? wrapRef(r, p) : r;
                     };
                 }
                 var v = t[k];
