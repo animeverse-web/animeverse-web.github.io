@@ -12,6 +12,30 @@
             return r.json();
         });
     }
+    var BUNDLE = { anime_links: 1, audio_tracks: 1, server2_links: 1, server3: 1, subtitles: 1, zip_links: 1 };
+    var TTL = 3 * 60 * 1000;   // 3 minute tak dobara request nahi
+    var memo = {};
+
+    // same page me ek hi baar, aur 3 minute tak agle page par bhi wahi jawab
+    function cached(url) {
+        var m = memo[url];
+        if (m && Date.now() - m.t < TTL) return m.p;
+        try {
+            var s = JSON.parse(sessionStorage.getItem('av:' + url));
+            if (s && Date.now() - s.t < TTL) return Promise.resolve(s.d);
+        } catch (e) {}
+        var p = getJSON(url).then(function (d) {
+            try { sessionStorage.setItem('av:' + url, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+            return d;
+        });
+        memo[url] = { t: Date.now(), p: p };
+        p.catch(function () { delete memo[url]; });
+        return p;
+    }
+    function pick(d, keys) {
+        keys.forEach(function (k) { d = d == null ? null : d[k]; });
+        return d === undefined ? null : d;
+    }
     function mkSnap(path, v) {
         return {
             key: String(path).split('/').pop(),
@@ -32,7 +56,12 @@
                 return d;
             });
         }
-        return getJSON(API + '/' + parts.map(encodeURIComponent).join('/') + '.json');
+        if (BUNDLE[parts[0]] && parts.length > 1) {
+            return cached(API + '/_bundle?k=' + encodeURIComponent(parts[1])).then(function (d) {
+                return pick(d, [parts[0]].concat(parts.slice(2)));
+            });
+        }
+        return cached(API + '/' + parts.map(encodeURIComponent).join('/') + '.json');
     }
     function wrapRef(real, path) {
         return new Proxy(real, {
