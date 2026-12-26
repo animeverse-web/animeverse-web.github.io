@@ -1,3 +1,4 @@
+Download · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,120 +6,160 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download</title>
 <style>
-body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,sans-serif}
-main{max-width:460px;margin:0 auto;padding:24px 16px}
-h1{font-size:20px;margin:0 0 4px}
-p{color:#9a9aa5;margin:0 0 16px;font-size:14px}
-.card{background:#15151c;border:1px solid #2a2a35;border-radius:12px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;margin-top:10px}
-button{flex:1;padding:12px;border-radius:8px;border:1px solid #33333f;background:#1f1f29;color:#fff;font-weight:700;cursor:pointer}
-button.short{background:#ff2e43;border-color:#ff2e43}
-.note{border-left:3px solid #ff2e43;padding:8px 12px;background:#15151c;font-size:13px;margin-bottom:16px}
-#bg{position:fixed;inset:-40px;z-index:-2;background:#0b0b0f center/cover;filter:blur(18px) brightness(.45)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0b0b0f55,#0b0b0fee)}
-#poster{display:none;width:140px;border-radius:14px;margin:0 auto 16px;box-shadow:0 0 18px #ff2e43,0 0 40px #8b5cf6}
-header{text-align:center}
-.card{--g:#ff2e43;background:#15151ccc;border-color:var(--g);box-shadow:0 0 14px var(--g),inset 0 0 12px #0008;animation:glow 2.4s ease-in-out infinite alternate}
-.card:nth-child(3n+2){--g:#22d3ee}
-.card:nth-child(3n){--g:#a855f7}
-.card button.short{background:var(--g);border-color:var(--g);color:#0b0b0f}
-button:active{transform:scale(.97)}
-@keyframes glow{from{box-shadow:0 0 6px var(--g)}to{box-shadow:0 0 22px var(--g)}}
-@media (prefers-reduced-motion:reduce){.card{animation:none}}
-#bg{position:fixed;inset:-40px;z-index:-2;background:center/cover no-repeat;filter:blur(18px) brightness(.45) saturate(1.3)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,15,.25),#0b0b0f 95%)}
-#poster{display:block;width:150px;aspect-ratio:2/3;object-fit:cover;margin:0 auto 16px;border-radius:14px;
-  box-shadow:0 18px 35px #000c,0 0 30px rgba(255,46,67,.55);transform:perspective(600px) rotateX(6deg)}
+:root{--bg:#0d0c14;--panel:#191724;--line:#2e2b3f;--text:#f5f3ff;--muted:#a5a1ba;--accent:#ff7a1a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+#bg{position:absolute;top:0;left:0;right:0;height:360px;background:center/cover;opacity:.35;
+  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+main,footer>div{position:relative;max-width:480px;margin:0 auto;padding:20px 16px}
+.back{background:#0d0c14b0;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:9px 16px;font:600 14px system-ui;cursor:pointer}
+.hero{display:flex;gap:16px;align-items:flex-end;margin:70px 0 28px}
+#poster{width:118px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 12px 30px #000b}
 #poster[hidden]{display:none}
-h1,#sub{text-align:center;text-shadow:0 2px 10px #000}
-.card{background:rgba(21,21,28,.65);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.12);
-  box-shadow:0 10px 25px #0009,0 0 18px rgba(255,46,67,.22),inset 0 1px 0 rgba(255,255,255,.1)}
-button{box-shadow:0 5px 0 #0b0b10,0 8px 16px #0008;transition:transform .1s,box-shadow .1s}
-button.short{background:linear-gradient(180deg,#ff5668,#e0182d);box-shadow:0 5px 0 #8c0d1b,0 0 20px rgba(255,46,67,.6)}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 #0b0b10}
-.note{background:rgba(21,21,28,.75);border-radius:0 8px 8px 0;box-shadow:0 0 16px rgba(255,46,67,.25)}
+h1{font-size:24px;line-height:1.2;margin:0 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:13px;color:var(--muted)}
+h2{font-size:16px;margin:0 0 12px}
+.card{--c:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.card:nth-child(even){--c:#38d6c4}
+.name{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:12px}
+.name i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#111;font-style:normal;font-weight:800}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;font:700 15px system-ui;cursor:pointer;transition:transform .1s,filter .15s}
+.btn+.btn{margin-top:8px}
+.main{background:var(--c);border:0;color:#111}
+.alt{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.empty{color:var(--muted)}
+footer{margin-top:28px;border-top:1px solid var(--line);background:#121019}
+.brand{font-weight:800;font-size:18px}
+footer p{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 16px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav a{color:var(--text);text-decoration:none;font-size:14px;padding:12px;border:1px solid var(--line);border-radius:10px}
+nav a:hover{border-color:var(--accent)}
+small{display:block;text-align:center;color:var(--muted);margin-top:18px}
 </style>
 </head>
 <body>
 <div id="bg"></div>
-<div id="bg"></div>
 <main>
-<img id="poster" alt="" hidden>
-<header>
-<img id="poster" alt="">
-<h1 id="title">Download</h1>
-<p id="sub"></p>
-</header>
-<div class="note"><b>Please use the Shortener link.</b> It helps our website a lot. Thank you! 🙏</div>
-<div id="list"></div>
-<div class="row"><button onclick="history.back()">← Back to player</button></div>
+  <button class="back" onclick="history.back()">← Back to player</button>
+  <header class="hero">
+    <img id="poster" alt="" hidden>
+    <div>
+      <h1 id="title">Download</h1>
+      <div class="tags" id="tags"></div>
+    </div>
+  </header>
+  <h2>Choose a server</h2>
+  <div id="list"></div>
 </main>
+ 
+<footer>
+  <div>
+    <span class="brand">AnimeVerse</span>
+    <p>Link not working, or have a question? Send us a message.</p>
+    <nav>
+      <a data-link="home">Home</a>
+      <a data-link="contact">Contact us</a>
+      <a data-link="request">Request anime</a>
+      <a data-link="report">Report broken link</a>
+      <a data-link="telegram">Telegram channel</a>
+      <a data-link="dmca">DMCA / Removal</a>
+    </nav>
+    <small>© <span id="year"></span> AnimeVerse</small>
+  </div>
+</footer>
+ 
 <script>
-const EXEIO_API_TOKEN = '43969b53fc7338369f7f24cc706b8e9dd97bb72c';
+// Apni details yahan daalo
+const SITE = {
+  home: './',
+  email: 'yourmail@example.com',
+  telegram: 'https://t.me/yourchannel'
+};
+const EXEIO_API_TOKEN = 'PASTE_NEW_TOKEN_HERE';
+ 
 let data = null;
 try { data = JSON.parse(sessionStorage.getItem('av_dl')); } catch (e) {}
-
-async function shortLink(url) {
-    const r = await fetch('https://exe.io/api?api=' + EXEIO_API_TOKEN + '&url=' + encodeURIComponent(url), { cache: 'no-store' });
-    const j = await r.json();
-    if (j.status !== 'success' || !/^https?:/i.test(j.shortenedUrl)) throw new Error('shortener failed');
-    return j.shortenedUrl;
-}
-
-function makeButton(text, cls, onClick) {
-    const b = document.createElement('button');
-    b.textContent = text;
-    b.className = cls;
-    b.onclick = () => onClick(b);
-    return b;
-}
-
-if (/^https?:\/\//i.test(data?.poster || '')) {
-    const img = document.getElementById('poster');
-    img.src = data.poster;
-    img.style.display = 'block';
-    document.getElementById('bg').style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
-}
-
-const list = document.getElementById('list');
-const servers = (data?.servers || []).filter(s => /^https?:\/\//i.test(s.url));
-
+const isWeb = u => /^https?:\/\//i.test(u || '');
+const $ = id => document.getElementById(id);
+ 
 if (data) {
-    document.getElementById('title').textContent = data.title;
-    document.getElementById('sub').textContent = 'Season ' + data.season + ' · Episode ' + data.episode + ' · ' + data.quality;
+  $('title').textContent = data.title;
+  document.title = 'Download ' + data.title;
+  ['Season ' + data.season, 'Episode ' + data.episode, data.quality].forEach(t => {
+    const s = document.createElement('span');
+    s.textContent = t;
+    $('tags').append(s);
+  });
 }
-if (data?.poster && /^https?:\/\//i.test(data.poster)) {
-    const img = document.getElementById('poster');
-    img.onload = () => {
-        img.hidden = false;
-        document.getElementById('bg').style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
-    };
-    img.src = data.poster;
+if (isWeb(data?.poster)) {
+  const img = $('poster');
+  img.onload = () => {
+    img.hidden = false;
+    $('bg').style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
+  };
+  img.src = data.poster;
 }
-if (!servers.length) list.textContent = 'No links found. Please go back and select an episode again.';
-
+ 
+async function shortLink(url) {
+  const r = await fetch('https://exe.io/api?api=' + EXEIO_API_TOKEN + '&url=' + encodeURIComponent(url), { cache: 'no-store' });
+  const j = await r.json();
+  if (j.status !== 'success' || !isWeb(j.shortenedUrl)) throw new Error('shortener failed');
+  return j.shortenedUrl;
+}
+ 
+function makeButton(text, cls, onClick) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.className = 'btn ' + cls;
+  b.onclick = () => onClick(b);
+  return b;
+}
+ 
+const servers = (data?.servers || []).filter(s => isWeb(s.url));
+if (!servers.length) {
+  $('list').innerHTML = '<p class="empty">No links found. Go back and select an episode again.</p>';
+}
 servers.forEach(s => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    const name = document.createElement('b');
-    name.textContent = s.name;
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.append(
-        makeButton('⚡ Shortener', 'short', async b => {
-            b.disabled = true;
-            b.textContent = 'Please wait…';
-            let target = s.url;
-            try { target = await shortLink(s.url); } catch (e) {}
-            b.disabled = false;
-            b.textContent = '⚡ Shortener';
-            location.href = target;
-        }),
-        makeButton('⬇ Direct Link', '', () => window.open(s.url, '_blank'))
-    );
-    card.append(name, row);
-    list.append(card);
+  const card = document.createElement('div');
+  card.className = 'card';
+  const name = document.createElement('div');
+  name.className = 'name';
+  const icon = document.createElement('i');
+  icon.textContent = s.name.charAt(0);
+  name.append(icon, s.name);
+  card.append(name,
+    makeButton('⚡ Shortener link', 'main', async b => {
+      b.disabled = true;
+      b.textContent = 'Please wait…';
+      let target = s.url;
+      try { target = await shortLink(s.url); } catch (e) {}
+      b.disabled = false;
+      b.textContent = '⚡ Shortener link';
+      location.href = target;
+    }),
+    makeButton('⬇ Direct link', 'alt', () => window.open(s.url, '_blank', 'noopener'))
+  );
+  $('list').append(card);
 });
+ 
+const info = data ? `${data.title} S${data.season} E${data.episode} ${data.quality}` : '';
+const mail = subject => 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject);
+const links = {
+  home: SITE.home,
+  telegram: SITE.telegram,
+  contact: mail('Contact'),
+  request: mail('Anime request'),
+  report: mail('Broken link: ' + info),
+  dmca: mail('DMCA / Removal request')
+};
+document.querySelectorAll('[data-link]').forEach(a => a.href = links[a.dataset.link]);
+$('year').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
+ 
