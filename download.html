@@ -1,165 +1,1116 @@
-Download · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download — AnimeVerse</title>
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" type="image/png" href="logo-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--bg:#0d0c14;--panel:#191724;--line:#2e2b3f;--text:#f5f3ff;--muted:#a5a1ba;--accent:#ff7a1a}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-#bg{position:absolute;top:0;left:0;right:0;height:360px;background:center/cover;opacity:.35;
-  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
-main,footer>div{position:relative;max-width:480px;margin:0 auto;padding:20px 16px}
-.back{background:#0d0c14b0;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:9px 16px;font:600 14px system-ui;cursor:pointer}
-.hero{display:flex;gap:16px;align-items:flex-end;margin:70px 0 28px}
-#poster{width:118px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 12px 30px #000b}
-#poster[hidden]{display:none}
-h1{font-size:24px;line-height:1.2;margin:0 0 10px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:13px;color:var(--muted)}
-h2{font-size:16px;margin:0 0 12px}
-.card{--c:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-.card:nth-child(even){--c:#38d6c4}
-.name{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:12px}
-.name i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#111;font-style:normal;font-weight:800}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;font:700 15px system-ui;cursor:pointer;transition:transform .1s,filter .15s}
-.btn+.btn{margin-top:8px}
-.main{background:var(--c);border:0;color:#111}
-.alt{background:transparent;border:1px solid var(--line);color:var(--text)}
-.btn:hover{filter:brightness(1.12)}
-.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.empty{color:var(--muted)}
-footer{margin-top:28px;border-top:1px solid var(--line);background:#121019}
-.brand{font-weight:800;font-size:18px}
-footer p{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 16px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-nav a{color:var(--text);text-decoration:none;font-size:14px;padding:12px;border:1px solid var(--line);border-radius:10px}
-nav a:hover{border-color:var(--accent)}
-small{display:block;text-align:center;color:var(--muted);margin-top:18px}
+:root {
+  --bg: #0b0b0f;
+  --surface: #15151c;
+  --surface2: #1c1c26;
+  --surface3: #23232f;
+  --accent: #ff2e43;
+  --accent-dark: #c4111f;
+  --accent-soft: rgba(255, 46, 67, 0.14);
+  --teal: #29f1c3;
+  --teal-soft: rgba(41, 241, 195, 0.12);
+  --yellow: #ffd23f;
+  --text: #f3f1ea;
+  --muted: #9b98a3;
+  --dim: #686673;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 46, 67, 0.45);
+  --radius: 4px;
+  --font-display: 'Rajdhani', 'Poppins', sans-serif;
+  --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --nav-h: 60px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── CINEMATIC BACKDROP ── */
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 460px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#bg {
+  position: absolute;
+  inset: -24px;
+  background: center 22% / cover no-repeat;
+  filter: blur(22px) saturate(1.15);
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.6s var(--ease);
+}
+
+#bg.ready {
+  opacity: 0.28;
+}
+
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.45;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(11, 11, 15, 0.55) 0%, rgba(11, 11, 15, 0.86) 62%, var(--bg) 100%),
+    radial-gradient(circle at 22% 28%, rgba(255, 46, 67, 0.14), transparent 52%);
+}
+
+/* ── HEADER ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-h);
+  background: rgba(11, 11, 15, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1040px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-link img {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.brand-wordmark span {
+  color: var(--accent);
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.back-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--surface2);
+}
+
+.back-btn:focus-visible,
+.btn:focus-visible,
+.icon-btn:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── MAIN LAYOUT ── */
+.shell {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ── LEFT COLUMN: MEDIA INFO ── */
+.media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.media-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: rgba(21, 21, 28, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.poster-wrap {
+  flex-shrink: 0;
+  width: 98px;
+  aspect-ratio: 2 / 3;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+#poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#poster[hidden] {
+  display: none;
+}
+
+.media-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: var(--accent);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  margin-bottom: 12px;
+  word-wrap: break-word;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.tag.ep {
+  color: var(--muted);
+}
+
+.tag.q-hd {
+  background: var(--accent-soft);
+  border-color: rgba(255, 46, 67, 0.35);
+  color: #ff6b7a;
+}
+
+.tag.q-mid {
+  background: var(--teal-soft);
+  border-color: rgba(41, 241, 195, 0.3);
+  color: var(--teal);
+}
+
+.tag.q-sd {
+  background: rgba(255, 210, 63, 0.1);
+  border-color: rgba(255, 210, 63, 0.3);
+  color: var(--yellow);
+}
+
+.info-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--teal);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.info-note i {
+  color: var(--teal);
+  margin-top: 2px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.info-note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── RIGHT COLUMN: SERVERS ── */
+.servers-col {
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.section-head h2::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+.server-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.server-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.server-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+  animation: fadeUp 0.35s var(--ease) both;
+}
+
+.server-row:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--surface2);
+}
+
+.server-row.recommended {
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, rgba(255, 46, 67, 0.07) 0%, var(--surface) 45%);
+}
+
+.server-row.recommended:hover {
+  border-color: var(--border-hover);
+  border-left-color: var(--accent);
+}
+
+.server-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.server-badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.server-row.recommended .server-badge {
+  background: var(--accent-soft);
+  border-color: rgba(255, 46, 67, 0.38);
+  color: var(--accent);
+}
+
+.server-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.server-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.server-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.pill-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.pill-tag.mirror {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.server-host {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.server-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s var(--ease), background 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--accent) 0%, var(--accent-dark) 100%);
+  border: 0;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(255, 46, 67, 0.24);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 22px rgba(255, 46, 67, 0.4);
+  filter: brightness(1.06);
+}
+
+.btn-direct {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text);
+}
+
+.btn-direct:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.icon-btn.copied {
+  color: var(--teal);
+  border-color: rgba(41, 241, 195, 0.45);
+  background: var(--teal-soft);
+}
+
+/* ── HELP STRIP ── */
+.help-strip {
+  margin-top: 18px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.help-strip a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.help-strip a:hover {
+  border-color: var(--border-hover);
+  color: var(--accent);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  padding: 44px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius);
+}
+
+.empty-state i {
+  font-size: 32px;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 340px;
+  margin: 0 auto 18px;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.empty-actions a,
+.empty-actions button {
+  text-decoration: none;
+}
+
+/* ── FOOTER ── */
+footer {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  background: #0e0e14;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.18s var(--ease);
+}
+
+.footer-links a:hover {
+  color: var(--text);
+}
+
+.copyright {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #1d1d29;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid var(--teal);
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast.warn {
+  border-left-color: var(--yellow);
+}
+
+/* ── DESKTOP SPLIT LAYOUT ── */
+@media (min-width: 780px) {
+  .shell {
+    grid-template-columns: 290px 1fr;
+    gap: 32px;
+    padding: 40px 20px 56px;
+  }
+
+  .media-col {
+    position: sticky;
+    top: calc(var(--nav-h) + 28px);
+  }
+
+  .media-card {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .poster-wrap {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .server-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+  }
+
+  .server-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .btn {
+    height: 40px;
+    padding: 0 16px;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 420px) {
+  .server-actions {
+    grid-template-columns: 1fr 1fr 40px;
+  }
+
+  .btn {
+    font-size: 12.5px;
+    padding: 0 10px;
+  }
+}
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<main>
-  <button class="back" onclick="history.back()">← Back to player</button>
-  <header class="hero">
-    <img id="poster" alt="" hidden>
-    <div>
-      <h1 id="title">Download</h1>
-      <div class="tags" id="tags"></div>
+
+<div class="backdrop" aria-hidden="true">
+  <div id="bg"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-link" href="./" data-link="home">
+      <img src="logo-96.png" alt="AnimeVerse" onerror="this.style.display='none'">
+      <span class="brand-wordmark">Anime<span>Verse</span></span>
+    </a>
+    <button class="back-btn" type="button" onclick="goBack()">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Back to player</span>
+    </button>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="media-col">
+    <div class="media-card">
+      <div class="poster-wrap">
+        <img id="poster" alt="" hidden>
+        <i id="poster-fallback" class="fa-solid fa-film fa-2x"></i>
+      </div>
+      <div class="media-meta">
+        <div class="eyebrow">Download Ready</div>
+        <h1 id="title">Select an Episode</h1>
+        <div class="tags" id="tags"></div>
+      </div>
     </div>
-  </header>
-  <h2>Choose a server</h2>
-  <div id="list"></div>
+
+    <div class="info-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <div>
+        <strong>Quick tip:</strong> If a short link shows a popup or feels slow, use the <strong>Direct</strong> button or switch to a mirror server.
+      </div>
+    </div>
+  </aside>
+
+  <section class="servers-col">
+    <div class="section-head">
+      <h2>Choose a Server</h2>
+      <span class="server-count" id="server-count"></span>
+    </div>
+
+    <div class="server-list" id="list"></div>
+
+    <div class="help-strip">
+      <span><i class="fa-solid fa-triangle-exclamation" style="color:var(--yellow);margin-right:6px"></i>Found a dead or slow link?</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a data-link="report"><i class="fa-solid fa-flag"></i> Report broken link</a>
+        <a data-link="telegram" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> Telegram</a>
+      </div>
+    </div>
+  </section>
 </main>
- 
+
 <footer>
-  <div>
-    <span class="brand">AnimeVerse</span>
-    <p>Link not working, or have a question? Send us a message.</p>
-    <nav>
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Footer navigation">
       <a data-link="home">Home</a>
-      <a data-link="contact">Contact us</a>
       <a data-link="request">Request anime</a>
-      <a data-link="report">Report broken link</a>
-      <a data-link="telegram">Telegram channel</a>
-      <a data-link="dmca">DMCA / Removal</a>
+      <a data-link="contact">Contact</a>
+      <a data-link="dmca">DMCA</a>
+      <a data-link="telegram" target="_blank" rel="noopener">Telegram</a>
     </nav>
-    <small>© <span id="year"></span> AnimeVerse</small>
+    <span class="copyright">© <span id="year"></span> AnimeVerse</span>
   </div>
 </footer>
- 
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-// Apni details yahan daalo
+// Apni details yahan update karo
 const SITE = {
   home: './',
   email: 'yourmail@example.com',
-  telegram: 'https://t.me/yourchannel'
+  telegram: 'https://t.me/animeversechat745'
 };
 const EXEIO_API_TOKEN = 'PASTE_NEW_TOKEN_HERE';
- 
-let data = null;
-try { data = JSON.parse(sessionStorage.getItem('av_dl')); } catch (e) {}
-const isWeb = u => /^https?:\/\//i.test(u || '');
+
 const $ = id => document.getElementById(id);
- 
-if (data) {
-  $('title').textContent = data.title;
-  document.title = 'Download ' + data.title;
-  ['Season ' + data.season, 'Episode ' + data.episode, data.quality].forEach(t => {
-    const s = document.createElement('span');
-    s.textContent = t;
-    $('tags').append(s);
-  });
+const isWeb = u => /^https?:\/\//i.test(u || '');
+
+function getHost(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch (e) {
+    return 'External server';
+  }
 }
+
+let toastTimer;
+function showToast(msg, type = 'ok') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'warn' ? ' warn' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function goBack() {
+  if (history.length > 1) history.back();
+  else location.href = SITE.home;
+}
+
+let data = null;
+try {
+  data = JSON.parse(sessionStorage.getItem('av_dl'));
+} catch (e) {}
+
+function addTag(text, cls = 'ep') {
+  const s = document.createElement('span');
+  s.className = 'tag ' + cls;
+  s.textContent = text;
+  $('tags').append(s);
+}
+
+if (data) {
+  const titleText = data.title || 'Download Episode';
+  $('title').textContent = titleText;
+  document.title = 'Download ' + titleText + ' — AnimeVerse';
+
+  if (data.season !== undefined && data.season !== null && data.season !== '') {
+    addTag('Season ' + data.season, 'ep');
+  }
+  if (data.episode !== undefined && data.episode !== null && data.episode !== '') {
+    addTag('Ep ' + data.episode, 'ep');
+  }
+  if (data.quality) {
+    const q = String(data.quality).toLowerCase();
+    let qCls = 'q-mid';
+    if (q.includes('1080') || q.includes('4k') || q.includes('2160')) qCls = 'q-hd';
+    else if (q.includes('480') || q.includes('360')) qCls = 'q-sd';
+    addTag(String(data.quality).toUpperCase(), qCls);
+  }
+}
+
 if (isWeb(data?.poster)) {
   const img = $('poster');
   img.onload = () => {
     img.hidden = false;
-    $('bg').style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
+    $('poster-fallback').style.display = 'none';
+    const bg = $('bg');
+    bg.style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
+    bg.classList.add('ready');
+  };
+  img.onerror = () => {
+    img.hidden = true;
+    $('poster-fallback').style.display = 'block';
   };
   img.src = data.poster;
 }
- 
+
 async function shortLink(url) {
-  const r = await fetch('https://exe.io/api?api=' + EXEIO_API_TOKEN + '&url=' + encodeURIComponent(url), { cache: 'no-store' });
+  if (!EXEIO_API_TOKEN || EXEIO_API_TOKEN === 'PASTE_NEW_TOKEN_HERE') {
+    throw new Error('shortener token not set');
+  }
+  const r = await fetch(
+    'https://exe.io/api?api=' + encodeURIComponent(EXEIO_API_TOKEN) + '&url=' + encodeURIComponent(url),
+    { cache: 'no-store' }
+  );
   const j = await r.json();
-  if (j.status !== 'success' || !isWeb(j.shortenedUrl)) throw new Error('shortener failed');
+  if (j.status !== 'success' || !isWeb(j.shortenedUrl)) {
+    throw new Error('shortener failed');
+  }
   return j.shortenedUrl;
 }
- 
-function makeButton(text, cls, onClick) {
-  const b = document.createElement('button');
-  b.textContent = text;
-  b.className = 'btn ' + cls;
-  b.onclick = () => onClick(b);
-  return b;
+
+async function copyUrl(url, btn) {
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (e) {
+    const t = document.createElement('textarea');
+    t.value = url;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.append(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  btn.classList.add('copied');
+  btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+  showToast('Link copied to clipboard');
+  setTimeout(() => {
+    btn.classList.remove('copied');
+    btn.innerHTML = '<i class="fa-solid fa-link"></i>';
+  }, 1800);
 }
- 
-const servers = (data?.servers || []).filter(s => isWeb(s.url));
+
+const servers = (data?.servers || []).filter(s => s && isWeb(s.url));
+$('server-count').textContent = servers.length
+  ? servers.length + (servers.length === 1 ? ' mirror' : ' mirrors')
+  : '';
+
 if (!servers.length) {
-  $('list').innerHTML = '<p class="empty">No links found. Go back and select an episode again.</p>';
-}
-servers.forEach(s => {
-  const card = document.createElement('div');
-  card.className = 'card';
-  const name = document.createElement('div');
-  name.className = 'name';
-  const icon = document.createElement('i');
-  icon.textContent = s.name.charAt(0);
-  name.append(icon, s.name);
-  card.append(name,
-    makeButton('⚡ Shortener link', 'main', async b => {
-      b.disabled = true;
-      b.textContent = 'Please wait…';
+  $('list').innerHTML = `
+    <div class="empty-state">
+      <i class="fa-solid fa-circle-nodes"></i>
+      <h3>No download links found</h3>
+      <p>This page opens with links from the anime player. Head back and pick an episode quality again.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" type="button" onclick="goBack()">
+          <i class="fa-solid fa-arrow-left"></i> Go Back
+        </button>
+        <a class="btn btn-direct" href="${SITE.home}">
+          <i class="fa-solid fa-house"></i> Browse Anime
+        </a>
+      </div>
+    </div>
+  `;
+} else {
+  servers.forEach((s, idx) => {
+    const isPrimary = idx === 0;
+    const row = document.createElement('div');
+    row.className = 'server-row' + (isPrimary ? ' recommended' : '');
+    row.style.animationDelay = (idx * 0.05) + 's';
+
+    const idWrap = document.createElement('div');
+    idWrap.className = 'server-id';
+
+    const badge = document.createElement('div');
+    badge.className = 'server-badge';
+    badge.textContent = (s.name || 'S').trim().charAt(0);
+
+    const info = document.createElement('div');
+    info.className = 'server-info';
+
+    const nameLine = document.createElement('div');
+    nameLine.className = 'server-name-line';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'server-name';
+    nameEl.textContent = s.name || ('Server ' + (idx + 1));
+
+    const pill = document.createElement('span');
+    pill.className = 'pill-tag' + (isPrimary ? '' : ' mirror');
+    pill.textContent = isPrimary ? 'Recommended' : 'Mirror';
+
+    nameLine.append(nameEl, pill);
+
+    const hostEl = document.createElement('div');
+    hostEl.className = 'server-host';
+    hostEl.textContent = getHost(s.url);
+
+    info.append(nameLine, hostEl);
+    idWrap.append(badge, info);
+
+    const actions = document.createElement('div');
+    actions.className = 'server-actions';
+
+    const shortBtn = document.createElement('button');
+    shortBtn.type = 'button';
+    shortBtn.className = 'btn btn-primary';
+    shortBtn.innerHTML = '<i class="fa-solid fa-bolt"></i><span>Short Link</span>';
+    shortBtn.onclick = async () => {
+      shortBtn.disabled = true;
+      shortBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Preparing…</span>';
       let target = s.url;
-      try { target = await shortLink(s.url); } catch (e) {}
-      b.disabled = false;
-      b.textContent = '⚡ Shortener link';
-      location.href = target;
-    }),
-    makeButton('⬇ Direct link', 'alt', () => window.open(s.url, '_blank', 'noopener'))
-  );
-  $('list').append(card);
-});
- 
-const info = data ? `${data.title} S${data.season} E${data.episode} ${data.quality}` : '';
+      let usedFallback = false;
+      try {
+        target = await shortLink(s.url);
+      } catch (e) {
+        usedFallback = true;
+      }
+      if (usedFallback) {
+        showToast('Shortener unavailable — opening direct link', 'warn');
+        setTimeout(() => { location.href = target; }, 550);
+      } else {
+        location.href = target;
+      }
+      setTimeout(() => {
+        shortBtn.disabled = false;
+        shortBtn.innerHTML = '<i class="fa-solid fa-bolt"></i><span>Short Link</span>';
+      }, 1500);
+    };
+
+    const directBtn = document.createElement('button');
+    directBtn.type = 'button';
+    directBtn.className = 'btn btn-direct';
+    directBtn.innerHTML = '<i class="fa-solid fa-download"></i><span>Direct</span>';
+    directBtn.onclick = () => window.open(s.url, '_blank', 'noopener');
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'icon-btn';
+    copyBtn.title = 'Copy direct link';
+    copyBtn.setAttribute('aria-label', 'Copy direct link for ' + (s.name || 'server'));
+    copyBtn.innerHTML = '<i class="fa-solid fa-link"></i>';
+    copyBtn.onclick = () => copyUrl(s.url, copyBtn);
+
+    actions.append(shortBtn, directBtn, copyBtn);
+    row.append(idWrap, actions);
+    $('list').append(row);
+  });
+}
+
+const epInfo = data
+  ? `${data.title || ''} S${data.season || ''} E${data.episode || ''} ${data.quality || ''}`.trim()
+  : '';
 const mail = subject => 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject);
 const links = {
   home: SITE.home,
   telegram: SITE.telegram,
-  contact: mail('Contact'),
+  contact: mail('Contact — AnimeVerse'),
   request: mail('Anime request'),
-  report: mail('Broken link: ' + info),
+  report: mail('Broken link: ' + epInfo),
   dmca: mail('DMCA / Removal request')
 };
-document.querySelectorAll('[data-link]').forEach(a => a.href = links[a.dataset.link]);
+document.querySelectorAll('[data-link]').forEach(a => {
+  if (links[a.dataset.link]) a.href = links[a.dataset.link];
+});
 $('year').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
- 
