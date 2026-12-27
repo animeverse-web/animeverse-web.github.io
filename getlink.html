@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Step 1 of 2 | AnimeVerse</title>
+<link rel="icon" type="image/png" href="/Gemini_Generated_Image_u4n26yu4n26yu4n2.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1319;--card:rgba(23,28,36,.86);--line:#2a313d;--accent:#f08aa6;--dim:rgba(240,138,166,.14);--edge:rgba(240,138,166,.4);--ink:#2a0d17;--text:#e8ebf1;--muted:#8d96a6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 24px;color:var(--text);font-family:Figtree,system-ui,sans-serif;text-align:center}
+#bg{position:fixed;inset:0;z-index:-1;background:center top/cover;filter:blur(12px) brightness(.3);transform:scale(1.06)}
+header{position:sticky;top:0;width:calc(100% + 32px);display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;background:rgba(15,19,25,.9);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:8px;object-fit:cover}
+.brand b{color:var(--accent)}
+.pill{padding:6px 12px;border-radius:99px;background:var(--dim);border:1px solid var(--edge);color:var(--accent);font-size:12px;font-weight:700}
+main{width:100%;max-width:440px;margin:auto;padding:24px 20px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 26px 60px -16px #000}
+.dots{display:flex;justify-content:flex-end;gap:5px;margin-bottom:10px}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line)}
+.dots i.on{width:20px;background:var(--accent)}
+.prog{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.prog div{height:100%;width:0;background:var(--accent)}
+#stepbar{width:50%}
+h1{font-size:22px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:5px 0 16px;min-height:21px}
+.media{display:flex;gap:13px;text-align:left;padding:11px;margin-bottom:16px;border:1px solid var(--line);border-radius:15px;background:rgba(15,19,25,.6)}
+.media img{width:66px;height:99px;border-radius:10px;object-fit:cover}
+.media h2{font-size:15px;margin-bottom:4px}
+.media p{color:var(--accent);font-size:13px;font-weight:600;margin-bottom:8px}
+.media span{display:inline-block;padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:11px;font-weight:700}
+.note{padding:10px;margin-bottom:16px;border-radius:12px;background:var(--dim);border:1px solid var(--edge);font-size:13px}
+button{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:#1e2430;color:var(--muted);font:800 15px Figtree,system-ui,sans-serif}
+button.ready{background:var(--accent);border-color:var(--accent);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+footer{margin-top:18px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <a class="brand" href="index.html"><img src="/Gemini_Generated_Image_u4n26yu4n26yu4n2.png" alt="" onerror="this.style.display='none'"><span>Anime<b>Verse</b></span></a>
+  <span class="pill" id="pill">Step 1 of 2</span>
+</header>
+<main>
+  <div class="dots"><i id="d1" class="on"></i><i id="d2"></i></div>
+  <div class="prog"><div id="stepbar"></div></div>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub" aria-live="polite"></p>
+  <section class="media">
+    <img id="poster" alt="">
+    <div><h2 id="name"></h2><p id="ep"></p><span id="quality"></span></div>
+  </section>
+  <div class="note">Keep this page open until the button turns active.</div>
+  <div class="prog"><div id="fill"></div></div>
+  <button id="btn" disabled>Please wait…</button>
+</main>
+<footer>AnimeVerse</footer>
+<script>
+(function () {
+  var data = null;
+  try { data = JSON.parse(sessionStorage.getItem('av_dl')); } catch (e) {}
+  if (!data || !data.servers || !data.servers.length) { location.replace('index.html'); return; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ep = String(data.episode);
+  $('name').textContent = data.title;
+  $('ep').textContent = ep.indexOf('ZIP') > -1 ? 'Season ' + data.season + ', ' + ep : 'Season ' + data.season + ', Episode ' + ep;
+  $('quality').textContent = data.quality;
+  if (data.poster) {
+    $('poster').src = data.poster;
+    $('poster').onerror = function () { this.style.display = 'none'; };
+    $('bg').style.backgroundImage = 'url(' + JSON.stringify(data.poster) + ')';
+  } else $('poster').style.display = 'none';
+
+  var STEPS = [
+    { title: 'Fetching your link', msgs: ['Connecting to server…', 'Finding your file…'], done: 'File found', btn: 'Continue' },
+    { title: 'Preparing download', msgs: ['Loading mirrors…', 'Almost ready…'], done: 'Your link is ready', btn: 'Get download link' }
+  ];
+  var SECS = 5, step = 0, timer;
+
+  function run() {
+    var s = STEPS[step], t = 0, b = $('btn');
+    document.title = 'Step ' + (step + 1) + ' of 2 | AnimeVerse';
+    $('pill').textContent = 'Step ' + (step + 1) + ' of 2';
+    $('d1').className = step ? '' : 'on';
+    $('d2').className = step ? 'on' : '';
+    $('stepbar').style.width = (step + 1) * 50 + '%';
+    $('title').textContent = s.title;
+    b.disabled = true; b.className = ''; b.textContent = 'Please wait…';
+    clearInterval(timer);
+    timer = setInterval(function () {
+      if (document.hidden) return;
+      t += 0.1;
+      var p = Math.min(t / SECS, 1);
+      $('fill').style.width = p * 100 + '%';
+      $('sub').textContent = p < 0.5 ? s.msgs[0] : s.msgs[1];
+      if (p === 1) {
+        clearInterval(timer);
+        $('sub').textContent = s.done;
+        b.disabled = false; b.className = 'ready'; b.textContent = s.btn;
+      }
+    }, 100);
+  }
+
+  $('btn').addEventListener('click', function (e) {
+    if (!e.isTrusted || navigator.webdriver) return;
+    if (step === 0) { step = 1; run(); scrollTo(0, 0); }
+    else location.replace('download.html');
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { step = 0; run(); } });
+  run();
+})();
+</script>
+</body>
+</html>
